@@ -17,14 +17,14 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     libonig-dev \
     libsqlite3-dev \
-    && docker-php-ext-install \
+    && docker-php-ext-install -j"$(nproc)" \
     pdo_sqlite \
     sqlite3 \
     mbstring \
     bcmath \
     intl \
     zip \
-    opcache \
+    && docker-php-ext-enable opcache \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
