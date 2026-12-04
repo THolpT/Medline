@@ -39,7 +39,3 @@
 | users | id, lastname, firstname, middlename, tel, email, login, password, role, timestamps | hasMany orders |
 | statuses | id, title, timestamps | hasMany orders |
 | orders | id, user_id, status_id, specialization, doctor, date, time, reason, payment, timestamps | belongsTo users, statuses |
-
-## Безопасность
-- `role` и `user_id` **не** входят в `$fillable`.
-- Запись создаётся через `auth()->user()->orders()->create(...)`.
