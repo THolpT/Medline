@@ -1,6 +1,7 @@
 
 FROM php:8.3-apache AS backend
 
+
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -16,7 +17,6 @@ RUN apt-get update && apt-get install -y \
     bcmath \
     intl \
     zip \
-    && docker-php-ext-enable opcache \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
