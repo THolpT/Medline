@@ -1,35 +1,57 @@
 <?php
- 
+
 use App\Models\Order;
 use App\Models\Status;
 use Livewire\Attributes\Title;
 use Livewire\Component;
- 
+use Livewire\WithPagination;
+
 new #[Title('Все записи')] class extends Component {
+    use WithPagination;
+
+    public string $statusFilter = '';
+
+    public function updatedStatusFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function with(): array
     {
+        $query = Order::with(['user', 'status'])->latest();
+
+        if ($this->statusFilter !== '') {
+            $query->where('status_id', $this->statusFilter);
+        }
+
         return [
-            'orders' => Order::with(['user', 'status'])->latest()->get(),
+            'orders' => $query->paginate(10),
             'statuses' => Status::orderBy('id')->get(),
         ];
     }
- 
+
     public function updateStatus(int $orderId, int $statusId): void
     {
-        // Livewire-запросы идут на /livewire/update, поэтому проверяем права и здесь
         abort_unless(auth()->user()?->isAdmin(), 403);
- 
+
         Order::findOrFail($orderId)->update([
             'status_id' => Status::findOrFail($statusId)->id,
         ]);
- 
+
         \Flux\Flux::toast(variant: 'success', text: 'Статус записи обновлён');
     }
 }; ?>
 
 <section class="mx-auto w-full max-w-5xl">
     <flux:heading size="xl" level="1" class="mb-6">Все записи на приём</flux:heading>
- 
+
+    <flux:select wire:model.live="statusFilter" label="Фильтр по статусу" class="mb-6 max-w-xs">
+        <flux:select.option value="">Все статусы</flux:select.option>
+        @foreach ($statuses as $status)
+            <flux:select.option :value="$status->id">{{ $status->title }}</flux:select.option>
+        @endforeach
+    </flux:select>
+
     <div class="grid gap-4">
         @forelse ($orders as $order)
             <x-order-card :order="$order" wire:key="order-{{ $order->id }}">
@@ -43,7 +65,7 @@ new #[Title('Все записи')] class extends Component {
                         @endforeach
                     </flux:select>
                 </x-slot:status>
- 
+
                 <dt class="text-zinc-500">Пациент</dt>
                 <dd>{{ $order->user->fullName() }}</dd>
                 <dt class="text-zinc-500">Телефон</dt>
@@ -55,4 +77,10 @@ new #[Title('Все записи')] class extends Component {
             <flux:text>Записей пока нет.</flux:text>
         @endforelse
     </div>
+
+    @if ($orders->hasPages())
+        <div class="mt-6">
+            {{ $orders->links() }}
+        </div>
+    @endif
 </section>

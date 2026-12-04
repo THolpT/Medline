@@ -1,5 +1,5 @@
 @props(['order'])
- 
+
 @php
     $color = match ($order->status->title) {
         'подтверждена' => 'blue',
@@ -25,7 +25,7 @@
             <flux:badge :color="$color">{{ $order->status->title }}</flux:badge>
         @endisset
     </header>
- 
+
     <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
         {{ $slot }}
         <dt class="text-zinc-500">Причина обращения</dt>
@@ -33,4 +33,8 @@
         <dt class="text-zinc-500">Способ оплаты</dt>
         <dd>{{ $order->payment }}</dd>
     </dl>
+
+    @isset($actions)
+        <div class="mt-4 flex flex-wrap gap-2">{{ $actions }}</div>
+    @endisset
 </article>

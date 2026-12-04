@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Doctor;
 use App\Models\Status;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -29,5 +30,21 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
             'email_verified_at' => now(),
         ])->save();
+
+        $doctors = [
+            'Терапевт' => ['Смирнова Анна Сергеевна', 'Кузнецов Дмитрий Олегович'],
+            'Стоматолог' => ['Попова Елена Викторовна', 'Соколов Михаил Андреевич'],
+            'Дерматолог' => ['Иванова Ольга Петровна', 'Морозов Артём Игоревич'],
+            'Невролог' => ['Фёдорова Мария Алексеевна', 'Волков Сергей Николаевич'],
+        ];
+
+        foreach ($doctors as $specialization => $names) {
+            foreach ($names as $fullname) {
+                Doctor::firstOrCreate([
+                    'fullname' => $fullname,
+                    'specialization' => $specialization,
+                ]);
+            }
+        }
     }
 }

@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/login')->name('home');
  
 Route::middleware('auth')->group(function () {
-    // Fortify после входа/регистрации ведёт на /dashboard — разводим по ролям
     Route::get('dashboard', fn () => redirect()->route(
         auth()->user()->isAdmin() ? 'admin.orders' : 'orders.index'
     ))->name('dashboard');
