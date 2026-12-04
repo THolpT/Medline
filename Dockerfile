@@ -1,8 +1,10 @@
 FROM node:22-alpine AS frontend
 WORKDIR /app
-COPY package.json ./
+
+COPY MedLine/package.json ./
 RUN npm install
-COPY . .
+
+COPY MedLine/ ./
 RUN npm run build
 
 FROM php:8.3-apache
@@ -45,7 +47,7 @@ RUN composer install \
     --optimize-autoloader \
     --no-interaction \
     --prefer-dist
-    
+
 RUN mkdir -p database storage/framework/cache \
     storage/framework/sessions storage/framework/views \
     storage/logs bootstrap/cache \
