@@ -1,7 +1,6 @@
 
 FROM php:8.4-apache AS backend
 
-
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -47,6 +46,7 @@ RUN npm run build
 FROM backend AS production
 
 RUN a2enmod rewrite headers \
+    && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' \
     /etc/apache2/sites-available/000-default.conf \
     && sed -ri 's/AllowOverride None/AllowOverride All/g' \
@@ -54,10 +54,15 @@ RUN a2enmod rewrite headers \
 
 COPY --from=frontend /app/public/build ./public/build
 
-RUN mkdir -p database storage/framework/cache \
-    storage/framework/sessions storage/framework/views \
-    storage/logs bootstrap/cache \
+RUN mkdir -p \
+    database \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views/livewire/views \
+    storage/logs \
+    bootstrap/cache \
     && touch database/database.sqlite \
+    && php artisan view:clear \
     && chown -R www-data:www-data storage bootstrap/cache database \
     && chmod -R 775 storage bootstrap/cache database
 
