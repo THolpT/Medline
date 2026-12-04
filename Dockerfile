@@ -146,6 +146,23 @@ RUN mkdir -p \
     && chown -R www-data:www-data storage bootstrap/cache database \
     && chmod -R 775 storage bootstrap/cache database
 
+
 EXPOSE 80
 
-CMD ["apache2-foreground"]
+CMD ["sh", "-c", "\
+    set -e && \
+    echo '=== Preparing Laravel ===' && \
+    mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views/livewire/views storage/logs bootstrap/cache database && \
+    touch database/database.sqlite && \
+    chown -R www-data:www-data storage bootstrap/cache database && \
+    chmod -R 775 storage bootstrap/cache database && \
+    echo '=== Clearing Laravel cache ===' && \
+    php artisan optimize:clear && \
+    echo '=== Running migrations ===' && \
+    php artisan migrate:fresh --force && \
+    echo '=== Running seeders ===' && \
+    php artisan db:seed --force && \
+    echo '=== Starting Apache ===' && \
+    exec apache2-foreground \
+"]
+
